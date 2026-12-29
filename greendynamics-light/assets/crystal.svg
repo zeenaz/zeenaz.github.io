@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="240" viewBox="0 0 1440 240">
+  <title>Crystal lattice · decorative study</title>
+  <defs>
+    <g id="atom">
+      <circle r="3.3" fill="#4a795b" fill-opacity=".36"/>
+      <circle cx="-.6" cy="-.8" r="2.45" fill="#fcfbf8"/>
+      <circle cx=".45" cy=".4" r="1.25" fill="#9bbc9b"/>
+    </g>
+    <pattern id="lattice" width="60" height="34.641" patternUnits="userSpaceOnUse" overflow="visible">
+      <path d="M-4 3H16L26 20.32H46L56 3H76 M16 3L26-14.32 M26 20.32L16 37.641 M46 20.32L56 37.641 M56 3L46-14.32" fill="none" stroke="#456d55" stroke-opacity=".47" stroke-width="1.35"/>
+      <path d="M-4 2H16L26 19.32H46L56 2H76 M16 2L26-15.32 M26 19.32L16 36.641 M46 19.32L56 36.641 M56 2L46-15.32" fill="none" stroke="white" stroke-width=".9"/>
+      <use href="#atom" x="16" y="3"/><use href="#atom" x="26" y="20.32"/>
+      <use href="#atom" x="46" y="20.32"/><use href="#atom" x="56" y="3"/>
+    </pattern>
+  </defs>
+  <rect x="-150" y="-280" width="1750" height="890" fill="url(#lattice)" opacity=".18" transform="rotate(-16 720 120) translate(11 8)"/>
+  <rect x="-150" y="-280" width="1750" height="890" fill="url(#lattice)" opacity=".59" transform="rotate(-16 720 120)"/>
+</svg>

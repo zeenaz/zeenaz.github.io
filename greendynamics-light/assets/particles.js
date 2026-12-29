@@ -11,23 +11,39 @@ const GreenField = (() => {
       points.push(x, y, z, family, plane, random(), random(), random());
     }
 
-    // Sample only the black main stroke. Never draw a solid fill into the WebGL scene.
+    // Sample both original SVG strokes separately. The mark's open loop
+    // carries its own depth and stays distinct from the two faint orbits.
     const mask = document.createElement('canvas');
     mask.width = mask.height = 768;
     const ctx = mask.getContext('2d', {willReadFrequently:true});
     ctx.scale(3, 3);
-    ctx.fill(new Path2D(document.getElementById('function').getAttribute('d')), 'evenodd');
-    const rgba = ctx.getImageData(0, 0, 768, 768).data;
-    const inside = [];
-    for (let p = 0; p < rgba.length; p += 4) if (rgba[p+3] > 127) inside.push(p / 4);
-    if (!inside.length) throw Error('Empty symbol');
-    for (let i = 0; i < 33600; i++) {
-      const k = inside[Math.floor(random() * inside.length)];
-      const x = (k % 768 + random()) / 3 - 128;
-      const y = 128 - (Math.floor(k / 768) + random()) / 3;
-      const mist = i % 16 === 0 ? 4.3 : .43;
-      add(x + spread()*mist, y + spread()*mist, spread()*9 + 9*Math.sin(y*.032), 0, 0);
+    function sample(id, count) {
+      const path = document.getElementById(id);
+      const shape = new Path2D(path.getAttribute('d'));
+      const ring = id === 'orbit';
+      ctx.clearRect(0, 0, 256, 256);
+      if (ring) {
+        ctx.lineWidth = Number(path.getAttribute('stroke-width'));
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.stroke(shape);
+      } else {
+        ctx.fill(shape, 'evenodd');
+      }
+      const pixels = ctx.getImageData(0, 0, 768, 768).data;
+      const inside = [];
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 127) inside.push((i-3)/4);
+      if (!inside.length) throw Error('Empty symbol path');
+      for (let i = 0; i < count; i++) {
+        const k = inside[Math.floor(random() * inside.length)];
+        const x = (k % 768 + random()) / 3 - 128;
+        const y = 128 - (Math.floor(k / 768) + random()) / 3;
+        const mist = i % 16 === 0 ? 4.3 : .43;
+        const z = ring ? .32*x - y : 9*Math.sin(y*.032);
+        add(x + spread()*mist, y + spread()*mist, spread()*(ring ? 4 : 9) + z, 0, ring ? 1 : 0);
+      }
     }
+    sample('function', 21300);
+    sample('orbit', 12300);
 
     const dot = Number(document.getElementById('dot').getAttribute('r'));
     // Exactly two fine tracks. No extra satellite, trail or asteroid belt.
@@ -75,7 +91,7 @@ const GreenField = (() => {
       float speed=layer==0 ? 1. : -.8;
       float bead=.52+time*TAU/10.;
       if(family==0){
-        opacity=.91;
+        opacity=layer==1 ? .99 : .91;
         spread=.53+pow(seed.z,14.)*1.85;
       }else if(family==1){
         float angle=home.x+time*speed*(.27+seed.y*.13);
@@ -132,10 +148,11 @@ const GreenField = (() => {
       float spark=pow(seed.z, family==3 ? 4. : 12.);
       float twinkle=.88+.12*cos(time*(1.+seed.x)+seed.y*39.);
       vec3 c=mix(vec3(.54,.73,.49),vec3(.79,.875,.795),clamp((p.y+108.)/216.,0.,1.)*.72);
+      if(family==0 && layer==1) c=mix(c,vec3(.94,1.,.90),.34);
       float trace=smoothstep(1.,42.,length(offset));
       c=mix(c,vec3(.42,.64,.31),trace*.82);
       float light=(.62+.46*seed.x)*twinkle;
-      float depth=family==0 ? .98 : family==2 ? 1.02 : mix(.74,1.14,nearSide);
+      float depth=family==0 ? (layer==1 ? 1.04 : .98) : family==2 ? 1.02 : mix(.74,1.14,nearSide);
       // Leave the type readable as the bead passes behind it.
       float underType = 1. - smoothstep(.11, .38, abs(ndc.y - .05));
       light *= 1. - heading * underType;
